@@ -22,12 +22,28 @@ class GradeTest(unittest.TestCase):
         for data, result in inputs:
             with self.subTest(data=data):
                 total, a, b, c, d, *scores = map(Decimal, data.split())
-                self.assertLess(scores[-1], 0)
-                self.assertTrue(all(s >= 0 for s in scores[:-1]))
-                points = sum(scores[:-1])
+                stop = next((i for i, score in enumerate(scores) if score < 0), len(scores))
+                self.assertLess(stop, len(scores), "Missing negative stop value")
+                points = sum(scores[:stop])
                 letter = "ABCDF"[sum(points < cutoff for cutoff in (a, b, c, d))]
                 self.assertEqual(result, (points, total, 100 * points / total, letter))
         self.assertEqual(sum(t["points"] for t in self.tests), 100)
+
+    def test_continuing_after_first_negative_fails_each_group(self):
+        for test in self.tests[1:]:
+            group = test["run"].split()[-1]
+            data, _, total, percent, letter = grade.BOUNDARIES[group]
+            scores = list(map(Decimal, data.split()[5:]))
+            # Simulate ignoring negatives and accumulating through EOF.
+            wrong = sum(score for score in scores if score >= 0)
+            result = (f"Final Results\nTotal Points Earned: {wrong}\n"
+                      f"Total Points Possible: {total}\nTotal Percentage: {percent}%\n"
+                      f"Final Letter Grade: {letter}\n")
+            with self.subTest(group=group), patch.object(
+                grade, "run_program", side_effect=[test["output"], result]
+            ):
+                with self.assertRaisesRegex(ValueError, "Boundary check .*Total Points Earned"):
+                    grade.grade(group)
 
     def test_canonical_output_only_after_both_checks(self):
         for t in self.tests[1:]:

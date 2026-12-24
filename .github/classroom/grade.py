@@ -18,11 +18,12 @@ MAX_OUTPUT = 256 * 1024
 # The lab uses float. With std::fixed, 120% can print as 120.000008%.
 PERCENT_TOLERANCE = Decimal("0.00001")
 # Each 30-point group also checks a cutoff the original three inputs miss.
-# Inputs are course points, A/B/C/D thresholds, scores and a negative sentinel.
+# Course points, A/B/C/D thresholds and scores. Stop at the first negative.
+# Extra scores distinguish stopping from skipping negatives until EOF.
 BOUNDARIES = {
-    "basic": ("200 180 160 140 120 0 45.5 94.5 -2", "140", "200", "70", "C"),
-    "passing": ("500 460 390 330 290 185 205 -1", "390", "500", "78", "B"),
-    "edge": ("1000 900 800 700 600 600 -1", "600", "1000", "60", "D"),
+    "basic": ("200 180 160 140 120 0 45.5 94.5 -2 71 -1", "140", "200", "70", "C"),
+    "passing": ("500 460 390 330 290 185 205 -1 125 -1", "390", "500", "78", "B"),
+    "edge": ("1000 900 800 700 600 600 -1 205 -1", "600", "1000", "60", "D"),
 }
 FIELDS = (
     ("Total Points Earned", ""),
