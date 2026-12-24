@@ -29,6 +29,19 @@ class GradeTest(unittest.TestCase):
                 self.assertEqual(result, (points, total, 100 * points / total, letter))
         self.assertEqual(sum(t["points"] for t in self.tests), 100)
 
+    def test_truncated_final_total_fails(self):
+        group = "passing"
+        _, points, total, percent, letter = grade.BOUNDARIES[group]
+        truncated = int(Decimal(points))
+        self.assertNotEqual(truncated, Decimal(points))
+        result = (f"Final Results\nTotal Points Earned: {truncated}\n"
+                  f"Total Points Possible: {total}\nTotal Percentage: {percent}%\n"
+                  f"Final Letter Grade: {letter}\n")
+        primary = next(t["output"] for t in self.tests if t["run"].endswith(" " + group))
+        with patch.object(grade, "run_program", side_effect=[primary, result]):
+            with self.assertRaisesRegex(ValueError, "Boundary check .*Total Points Earned"):
+                grade.grade(group)
+
     def test_continuing_after_first_negative_fails_each_group(self):
         for test in self.tests[1:]:
             group = test["run"].split()[-1]

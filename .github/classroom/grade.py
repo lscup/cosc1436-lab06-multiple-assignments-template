@@ -22,7 +22,8 @@ PERCENT_TOLERANCE = Decimal("0.00001")
 # Extra scores distinguish stopping from skipping negatives until EOF.
 BOUNDARIES = {
     "basic": ("200 180 160 140 120 0 45.5 94.5 -2 71 -1", "140", "200", "70", "C"),
-    "passing": ("500 460 390 330 290 185 205 -1 125 -1", "390", "500", "78", "B"),
+    # A half-point at the B cutoff exposes a truncated final sum.
+    "passing": ("500 460 390.5 330 290 185.5 205 -1 125 -1", "390.5", "500", "78.1", "B"),
     "edge": ("1000 900 800 700 600 600 -1 205 -1", "600", "1000", "60", "D"),
 }
 FIELDS = (
