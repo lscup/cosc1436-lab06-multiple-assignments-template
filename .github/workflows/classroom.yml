@@ -16,50 +16,51 @@ jobs:
     if: github.actor != 'github-classroom[bot]'
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        persist-credentials: false
 
     - name: Compile
-      run: g++ -std=c++17 -o main *.cpp
+      run: g++ -std=c++17 -o main ./*.cpp
 
     - name: compilationcheck
       id: compilationcheck
-      uses: classroom-resources/autograding-command-grader@v1
+      uses: classroom-resources/autograding-command-grader@d5b3fa6f50f7f629b7bfae0cc3e4c58852b412d5 # v1
       with:
         test-name: "Compilation Check"
-        setup-command: g++ -std=c++17 -o main *.cpp
         command: test -f main
-        timeout: 30
+        timeout: 1
         max-score: 10
 
     - name: functionaltestbasicinput
       id: functionaltestbasicinput
-      uses: classroom-resources/autograding-command-grader@v1
+      uses: classroom-resources/autograding-command-grader@d5b3fa6f50f7f629b7bfae0cc3e4c58852b412d5 # v1
       with:
         test-name: "Functional Test - Basic Input"
-        command: printf '1000\n900\n800\n700\n600\n95\n88\n92\n78\n-1\n' | ./main
-        timeout: 30
+        command: python3 -I .github/classroom/grade.py basic
+        timeout: 1
         max-score: 30
 
     - name: functionaltestpassinggrade
       id: functionaltestpassinggrade
-      uses: classroom-resources/autograding-command-grader@v1
+      uses: classroom-resources/autograding-command-grader@d5b3fa6f50f7f629b7bfae0cc3e4c58852b412d5 # v1
       with:
         test-name: "Functional Test - Passing Grade"
-        command: printf '1000\n900\n800\n700\n600\n900\n850\n-1\n' | ./main
-        timeout: 30
+        command: python3 -I .github/classroom/grade.py passing
+        timeout: 1
         max-score: 30
 
     - name: functionaltestedgecase
       id: functionaltestedgecase
-      uses: classroom-resources/autograding-command-grader@v1
+      uses: classroom-resources/autograding-command-grader@d5b3fa6f50f7f629b7bfae0cc3e4c58852b412d5 # v1
       with:
         test-name: "Functional Test - Edge Case"
-        command: printf '1000\n900\n800\n700\n600\n600\n600\n-1\n' | ./main
-        timeout: 30
+        command: python3 -I .github/classroom/grade.py edge
+        timeout: 1
         max-score: 30
 
     - name: Autograding Reporter
-      uses: classroom-resources/autograding-grading-reporter@v1
+      uses: classroom-resources/autograding-grading-reporter@d13b5912daf5042ac1b71bc38bdb4a6bcd61d8ca # v1
       env:
         COMPILATIONCHECK_RESULTS: "${{steps.compilationcheck.outputs.result}}"
         FUNCTIONALTESTBASICINPUT_RESULTS: "${{steps.functionaltestbasicinput.outputs.result}}"
